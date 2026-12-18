@@ -1,0 +1,6 @@
+{
+  "name": "O Parque do Ursinho Bento",
+  "description": "Mundo educativo interativo e 100% local para a primeira infância, com voz em português do Ursinho Bento e 18 brincadeiras em 7 áreas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
