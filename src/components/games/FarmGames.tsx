@@ -7,6 +7,7 @@ import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
 import { shuffleArray } from '../../utils/random';
+import { useCompactHeight } from '../../hooks/useCompactHeight';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -16,7 +17,7 @@ interface GameProps {
 
 export const FarmGames: React.FC<GameProps> = ({ minigameId, repeatTrigger, onComplete }) => {
   return (
-    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6">
+    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6 short:pt-14 short:pb-2 short:px-3">
       <img
         src={BACKDROPS.farm}
         alt="A Horta e Fazenda"
@@ -52,6 +53,7 @@ const SnackCountGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [idx, setIdx] = useState(0);
   const [takenSlots, setTakenSlots] = useState<number[]>([]);
   const [eating, setEating] = useState(false);
@@ -111,29 +113,29 @@ const SnackCountGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   );
 
   return (
-    <div className="flex w-full max-w-4xl items-center justify-around gap-8 rounded-[2.4rem] bg-[#FFFBF2]/92 p-8 shadow-2xl ring-4 ring-[#E2D4BC]">
+    <div className="flex w-full max-w-4xl items-center justify-around gap-8 short:gap-5 rounded-[2.4rem] short:rounded-3xl bg-[#FFFBF2]/92 p-8 short:p-4 shadow-2xl ring-4 ring-[#E2D4BC]">
       <CelebrationOverlay active={celebrating} />
 
       {/* Hungry Animal + Plate */}
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-4 short:gap-2">
         <div className={`transition-transform ${eating ? 'animate-bounce scale-110' : ''}`}>
-          <IllustratedObject kind={task.animal} size={156} />
+          <IllustratedObject kind={task.animal} size={compact ? 98 : 156} />
         </div>
 
         {/* Plate */}
         <div
           ref={plateRef}
-          className={`relative flex h-44 w-72 flex-wrap items-center justify-center gap-2 rounded-full bg-white p-5 shadow-xl ring-8 transition-all ${
+          className={`relative flex h-44 w-72 short:h-28 short:w-56 flex-wrap items-center justify-center gap-2 short:gap-1 rounded-full bg-white p-5 short:p-3 shadow-xl ring-8 short:ring-4 transition-all ${
             showHint && !eating ? 'ring-[#F59E0B] animate-hint-pulse' : 'ring-amber-200'
           }`}
         >
           {takenSlots.map((slotKey) => (
             <div key={slotKey} className="animate-pop-in">
-              <IllustratedObject kind={task.food} size={56} />
+              <IllustratedObject kind={task.food} size={compact ? 36 : 56} />
             </div>
           ))}
           {plateCount > 0 && (
-            <div className="font-display absolute -right-3 -top-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#F59E0B] text-3xl font-bold text-white shadow-lg ring-4 ring-white tabular-nums">
+            <div className="font-display absolute -right-3 -top-3 short:-right-2 short:-top-2 flex h-14 w-14 short:h-9 short:w-9 items-center justify-center rounded-full bg-[#F59E0B] text-3xl short:text-xl font-bold text-white shadow-lg ring-4 short:ring-2 ring-white tabular-nums">
               {plateCount}
             </div>
           )}
@@ -142,7 +144,7 @@ const SnackCountGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
 
       {/* Static-Slot Food Basket */}
       <div className="flex flex-col items-center gap-3">
-        <div className="grid w-72 grid-cols-3 place-items-center gap-3 rounded-[2rem] border-4 border-[#B45309] bg-[#FDE68A] p-5 shadow-xl">
+        <div className="grid w-72 short:w-56 grid-cols-3 place-items-center gap-3 short:gap-2 rounded-[2rem] short:rounded-2xl border-4 border-[#B45309] bg-[#FDE68A] p-5 short:p-3 shadow-xl">
           {Array.from({ length: totalSlots }, (_, slotIdx) => {
             const isTaken = takenSlots.includes(slotIdx);
             const dragId = `slot-${slotIdx}`;
@@ -150,7 +152,7 @@ const SnackCountGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
             const shouldPulse = showHint && slotIdx === firstAvailableSlot && !isDragging && !eating;
 
             if (isTaken) {
-              return <div key={dragId} className="h-[68px] w-[68px] pointer-events-none" />;
+              return <div key={dragId} className="h-[68px] w-[68px] short:h-[48px] short:w-[48px] pointer-events-none" />;
             }
 
             return (
@@ -167,11 +169,11 @@ const SnackCountGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
                       }
                     : undefined
                 }
-                className={`flex h-[68px] w-[68px] cursor-grab active:cursor-grabbing items-center justify-center touch-none ${
+                className={`flex h-[68px] w-[68px] short:h-[48px] short:w-[48px] cursor-grab active:cursor-grabbing items-center justify-center touch-none ${
                   !isDragging ? 'transition-transform hover:scale-110' : ''
                 } ${shouldPulse ? 'animate-hint-pulse' : ''}`}
               >
-                <IllustratedObject kind={task.food} size={68} />
+                <IllustratedObject kind={task.food} size={compact ? 48 : 68} />
               </div>
             );
           })}
@@ -188,6 +190,7 @@ const SoapBubblesGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [roundIdx, setRoundIdx] = useState(0);
   const [poppedIndices, setPoppedIndices] = useState<number[]>([]);
   const [total, setTotal] = useState(() => Math.floor(Math.random() * 4) + 2);
@@ -217,10 +220,10 @@ const SoapBubblesGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
       id: i,
       left: laneLefts[i] + (Math.random() * 6 - 3),
       top: laneTops[i] + (Math.random() * 8 - 4),
-      size: 108 + Math.floor(Math.random() * 26),
+      size: (compact ? 72 : 108) + Math.floor(Math.random() * (compact ? 18 : 26)),
       delay: `${(Math.random() * 1.4).toFixed(2)}s`,
     }));
-  }, [total, roundIdx]);
+  }, [total, roundIdx, compact]);
 
   const handlePop = (idxBubble: number) => {
     if (celebrating || poppedIndices.includes(idxBubble)) return;
@@ -239,12 +242,12 @@ const SoapBubblesGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
   };
 
   return (
-    <div className="relative h-full w-full max-w-5xl overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-sky-300/75 via-sky-200/65 to-emerald-100/50 shadow-2xl ring-4 ring-white/80">
+    <div className="relative h-full w-full max-w-5xl overflow-hidden rounded-[2.5rem] short:rounded-3xl bg-gradient-to-b from-sky-300/75 via-sky-200/65 to-emerald-100/50 shadow-2xl ring-4 ring-white/80">
       <CelebrationOverlay active={celebrating} />
 
       {/* Counter visual indicator */}
       {poppedIndices.length > 0 && (
-        <div className="font-display absolute left-6 top-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#FFFBF2] text-4xl font-bold text-[#0284C7] shadow-lg ring-4 ring-sky-200 animate-pop-in tabular-nums">
+        <div className="font-display absolute left-6 top-6 short:left-3 short:top-3 flex h-16 w-16 short:h-11 short:w-11 items-center justify-center rounded-full bg-[#FFFBF2] text-4xl short:text-2xl font-bold text-[#0284C7] shadow-lg ring-4 ring-sky-200 animate-pop-in tabular-nums">
           {poppedIndices.length}
         </div>
       )}

@@ -8,6 +8,7 @@ import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
 import { Volume2 } from 'lucide-react';
 import { derangeArray, shuffleArray } from '../../utils/random';
+import { useCompactHeight } from '../../hooks/useCompactHeight';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -17,7 +18,7 @@ interface GameProps {
 
 export const StoriesGames: React.FC<GameProps> = ({ minigameId, repeatTrigger, onComplete }) => {
   return (
-    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6">
+    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6 short:pt-14 short:pb-2 short:px-3">
       <img
         src={BACKDROPS.music}
         alt="O Coreto de Histórias"
@@ -57,6 +58,7 @@ const WhatSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [activeId, setActiveId] = useState<SoundItemKind | null>(null);
   const [explored, setExplored] = useState<Set<SoundItemKind>>(new Set());
 
@@ -88,7 +90,7 @@ const WhatSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
   };
 
   return (
-    <div className="grid w-full max-w-4xl grid-cols-4 gap-5 rounded-[2.4rem] bg-[#FFFBF2]/92 p-7 shadow-2xl ring-4 ring-[#E2D4BC]">
+    <div className="grid w-full max-w-4xl grid-cols-4 gap-5 short:gap-3 rounded-[2.4rem] short:rounded-3xl bg-[#FFFBF2]/92 p-7 short:p-3.5 shadow-2xl ring-4 ring-[#E2D4BC]">
       {SOUND_ITEMS.map((item) => {
         const isActive = activeId === item.kind;
         const wasExplored = explored.has(item.kind);
@@ -98,7 +100,7 @@ const WhatSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
             type="button"
             aria-label={item.kind}
             onClick={() => handleTap(item)}
-            className={`flex h-36 cursor-pointer flex-col items-center justify-center rounded-3xl bg-white p-3 shadow-lg ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
+            className={`flex h-36 short:h-24 cursor-pointer flex-col items-center justify-center rounded-3xl short:rounded-2xl bg-white p-3 short:p-1.5 shadow-lg ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
               isActive
                 ? 'scale-110 ring-[#F59E0B] bg-amber-50'
                 : wasExplored
@@ -107,7 +109,7 @@ const WhatSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
             }`}
           >
             <div className={isActive ? 'animate-bounce' : ''}>
-              <IllustratedObject kind={item.kind as ObjectKind} size={96} />
+              <IllustratedObject kind={item.kind as ObjectKind} size={compact ? 64 : 96} />
             </div>
           </button>
         );
@@ -132,6 +134,7 @@ const GuessSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<SoundItemKind | null>(null);
   const [wrongId, setWrongId] = useState<SoundItemKind | null>(null);
@@ -184,7 +187,7 @@ const GuessSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   };
 
   return (
-    <div className="flex w-full max-w-4xl flex-col items-center gap-7">
+    <div className="flex w-full max-w-4xl flex-col items-center gap-7 short:gap-3">
       <CelebrationOverlay active={celebrating} />
 
       {/* Big Sound Replay Button */}
@@ -196,13 +199,13 @@ const GuessSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
           resetInactivity();
           void soundEngine.speak(targetItem.rawVoice);
         }}
-        className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-full bg-[#F59E0B] text-white shadow-2xl ring-8 ring-white transition-transform hover:scale-110 active:scale-95 touch-none"
+        className="flex h-24 w-24 short:h-16 short:w-16 cursor-pointer items-center justify-center rounded-full bg-[#F59E0B] text-white shadow-2xl ring-8 short:ring-4 ring-white transition-transform hover:scale-110 active:scale-95 touch-none"
       >
-        <Volume2 className="h-12 w-12" strokeWidth={2.5} />
+        <Volume2 className="h-12 w-12 short:h-8 short:w-8" strokeWidth={2.5} />
       </button>
 
       {/* 3 Illustrated Options */}
-      <div className="flex items-center justify-center gap-8 sm:gap-12">
+      <div className="flex items-center justify-center gap-8 sm:gap-12 short:gap-4">
         {roundData.options.map((kind) => {
           const isTarget = kind === targetKind;
           const isPicked = picked === kind;
@@ -211,7 +214,7 @@ const GuessSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
               key={kind}
               type="button"
               onClick={() => handleChoose(kind)}
-              className={`flex h-56 w-56 cursor-pointer items-center justify-center rounded-[2.2rem] bg-[#FFFBF2]/95 shadow-2xl ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
+              className={`flex h-56 w-56 short:h-40 short:w-40 cursor-pointer items-center justify-center rounded-[2.2rem] short:rounded-3xl bg-[#FFFBF2]/95 shadow-2xl ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
                 isPicked
                   ? 'ring-[#16A34A] bg-emerald-50 scale-105'
                   : showHint && isTarget
@@ -220,7 +223,7 @@ const GuessSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
               } ${wrongId === kind ? 'animate-gentle-bounce' : ''}`}
             >
               <div className={isPicked ? 'animate-bounce' : ''}>
-                <IllustratedObject kind={kind as ObjectKind} size={140} />
+                <IllustratedObject kind={kind as ObjectKind} size={compact ? 96 : 140} />
               </div>
             </button>
           );
@@ -337,6 +340,7 @@ const ThreeStepStoryGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [storyIdx, setStoryIdx] = useState(0);
   const [placedSlots, setPlacedSlots] = useState<Array<0 | 1 | 2 | null>>([null, null, null]);
   const [highlightStep, setHighlightStep] = useState<number | null>(null);
@@ -408,11 +412,11 @@ const ThreeStepStoryGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
   const nextMissingSlot = placedSlots.findIndex((v) => v === null);
 
   return (
-    <div className="flex w-full max-w-4xl flex-col items-center gap-7">
+    <div className="flex w-full max-w-4xl flex-col items-center gap-7 short:gap-3">
       <CelebrationOverlay active={celebrating} />
 
       {/* 3 Story Frames left-to-right with arrows */}
-      <div className="flex items-center justify-center gap-3 sm:gap-5 rounded-[2.2rem] bg-[#FFFBF2]/92 p-6 shadow-2xl ring-4 ring-[#E2D4BC]">
+      <div className="flex items-center justify-center gap-3 sm:gap-5 short:gap-2 rounded-[2.2rem] short:rounded-3xl bg-[#FFFBF2]/92 p-6 short:p-3 shadow-2xl ring-4 ring-[#E2D4BC]">
         {([0, 1, 2] as const).map((slotIdx) => {
           const placedVal = placedSlots[slotIdx];
           const isHighlighted = highlightStep === slotIdx;
@@ -424,7 +428,7 @@ const ThreeStepStoryGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
                 ref={(el) => {
                   slotRefs.current[`s${slotIdx}` as 's0' | 's1' | 's2'] = el;
                 }}
-                className={`relative flex h-44 w-44 flex-col items-center justify-center rounded-3xl border-4 border-dashed transition-all ${
+                className={`relative flex h-44 w-44 short:h-28 short:w-28 flex-col items-center justify-center rounded-3xl short:rounded-2xl border-4 border-dashed transition-all ${
                   isHighlighted
                     ? 'scale-110 border-[#16A34A] bg-emerald-50 ring-4 ring-[#16A34A]'
                     : placedVal !== null
@@ -435,19 +439,19 @@ const ThreeStepStoryGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
                 }`}
               >
                 {/* Visual dot badge (1, 2, 3 dots — zero reading!) */}
-                <div className="absolute top-2.5 flex gap-1.5">
+                <div className="absolute top-2.5 short:top-1.5 flex gap-1.5 short:gap-1">
                   {Array.from({ length: slotIdx + 1 }).map((_, d) => (
-                    <span key={d} className="h-3 w-3 rounded-full bg-amber-500" />
+                    <span key={d} className="h-3 w-3 short:h-2 short:w-2 rounded-full bg-amber-500" />
                   ))}
                 </div>
                 {placedVal !== null && (
-                  <div className="mt-3 animate-pop-in">
-                    <StoryCardArt story={story.key} step={placedVal} size={115} />
+                  <div className="mt-3 short:mt-2 animate-pop-in">
+                    <StoryCardArt story={story.key} step={placedVal} size={compact ? 70 : 115} />
                   </div>
                 )}
               </div>
               {slotIdx < 2 && (
-                <svg width="32" height="32" viewBox="0 0 24 24" className="text-amber-600 shrink-0">
+                <svg width={compact ? 22 : 32} height={compact ? 22 : 32} viewBox="0 0 24 24" className="text-amber-600 shrink-0">
                   <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               )}
@@ -457,10 +461,10 @@ const ThreeStepStoryGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
       </div>
 
       {/* Loose Story Cards */}
-      <div className="flex min-h-[144px] items-center justify-center gap-8 rounded-3xl bg-[#FFFBF2]/92 px-8 py-4 shadow-xl ring-4 ring-[#E2D4BC]">
+      <div className="flex min-h-[144px] short:min-h-[96px] items-center justify-center gap-8 short:gap-5 rounded-3xl short:rounded-2xl bg-[#FFFBF2]/92 px-8 py-4 short:px-5 short:py-2 shadow-xl ring-4 ring-[#E2D4BC]">
         {trayOrder.map((stepVal) => {
           if (placedSlots.includes(stepVal)) {
-            return <div key={stepVal} className="h-28 w-28 opacity-0" />;
+            return <div key={stepVal} className="h-28 w-28 short:h-22 short:w-22 opacity-0" />;
           }
           const dragId = `c${stepVal}`;
           const isDragging = drag.draggingId === dragId;
@@ -480,11 +484,11 @@ const ThreeStepStoryGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
                     }
                   : undefined
               }
-              className={`flex h-32 w-32 cursor-grab active:cursor-grabbing items-center justify-center rounded-3xl bg-white shadow-lg ring-4 ring-amber-200 touch-none ${
+              className={`flex h-32 w-32 short:h-22 short:w-22 cursor-grab active:cursor-grabbing items-center justify-center rounded-3xl short:rounded-2xl bg-white shadow-lg ring-4 ring-amber-200 touch-none ${
                 wrongCard === stepVal ? 'animate-gentle-bounce' : ''
               } ${shouldPulse ? 'animate-hint-pulse' : ''}`}
             >
-              <StoryCardArt story={story.key} step={stepVal} size={102} />
+              <StoryCardArt story={story.key} step={stepVal} size={compact ? 64 : 102} />
             </div>
           );
         })}

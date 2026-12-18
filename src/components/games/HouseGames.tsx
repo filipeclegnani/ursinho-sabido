@@ -8,6 +8,7 @@ import { CelebrationOverlay } from '../CelebrationOverlay';
 import { UrsinhoBento } from '../UrsinhoBento';
 import { IllustratedObject } from '../IllustratedObjects';
 import { shuffleArray } from '../../utils/random';
+import { useCompactHeight } from '../../hooks/useCompactHeight';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -17,7 +18,7 @@ interface GameProps {
 
 export const HouseGames: React.FC<GameProps> = ({ minigameId, repeatTrigger, onComplete }) => {
   return (
-    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6">
+    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6 short:pt-14 short:pb-2 short:px-3">
       <img
         src={BACKDROPS.treehouse}
         alt="Casinha do Ursinho Bento"
@@ -49,6 +50,7 @@ const BathAndTeethGame: React.FC<{ repeatTrigger: number; onComplete: () => void
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [mode, setMode] = useState<'bath' | 'teeth'>(() => (Math.random() < 0.5 ? 'bath' : 'teeth'));
   const [cleanedSpots, setCleanedSpots] = useState<number[]>([]);
   const [rinsing, setRinsing] = useState(false);
@@ -136,17 +138,17 @@ const BathAndTeethGame: React.FC<{ repeatTrigger: number; onComplete: () => void
         isScrubbingRef.current = false;
         setToolPos(null);
       }}
-      className="relative flex h-[390px] w-full max-w-3xl cursor-pointer items-center justify-center overflow-hidden rounded-[2.5rem] bg-[#FFFBF2]/95 shadow-2xl ring-4 ring-[#E2D4BC] touch-none"
+      className="relative flex h-[390px] short:h-[268px] w-full max-w-3xl cursor-pointer items-center justify-center overflow-hidden rounded-[2.5rem] short:rounded-3xl bg-[#FFFBF2]/95 shadow-2xl ring-4 ring-[#E2D4BC] touch-none"
     >
       <CelebrationOverlay active={celebrating} />
 
       {/* Showerhead drops down automatically during rinse */}
       {mode === 'bath' && rinsing && (
         <div className="pointer-events-none absolute top-0 left-1/2 z-30 -translate-x-1/2 animate-pop-in">
-          <div className="mx-auto h-10 w-24 rounded-b-3xl bg-sky-400 shadow-lg border-2 border-sky-600" />
+          <div className="mx-auto h-10 short:h-7 w-24 short:w-20 rounded-b-3xl bg-sky-400 shadow-lg border-2 border-sky-600" />
           <div className="mt-1 flex justify-center gap-3">
             {[0, 1, 2, 3, 4].map((d) => (
-              <div key={d} className="h-44 w-1.5 rounded-full bg-sky-300/80 animate-pulse" />
+              <div key={d} className="h-44 short:h-28 w-1.5 rounded-full bg-sky-300/80 animate-pulse" />
             ))}
           </div>
         </div>
@@ -156,7 +158,7 @@ const BathAndTeethGame: React.FC<{ repeatTrigger: number; onComplete: () => void
         <div className="relative flex items-center justify-center">
           <UrsinhoBento
             bare
-            size={240}
+            size={compact ? 168 : 240}
             mood={sparkleClean ? 'excited' : 'happy'}
             showShirt={false}
             showShorts={false}
@@ -174,14 +176,14 @@ const BathAndTeethGame: React.FC<{ repeatTrigger: number; onComplete: () => void
                 >
                   {!isCleaned ? (
                     <div
-                      className={`h-11 w-14 rounded-full bg-[#78350F]/85 blur-[1px] ${
+                      className={`h-11 w-14 short:h-8 short:w-10 rounded-full bg-[#78350F]/85 blur-[1px] ${
                         showHint && spot.id === 0 ? 'animate-hint-pulse ring-4 ring-[#F59E0B]' : ''
                       }`}
                     />
                   ) : (
                     <div className="flex gap-1 animate-pop-in">
-                      <div className="h-7 w-7 rounded-full bg-white shadow ring-2 ring-sky-200" />
-                      <div className="-ml-3 mt-2 h-6 w-6 rounded-full bg-white shadow ring-2 ring-sky-200" />
+                      <div className="h-7 w-7 short:h-5 short:w-5 rounded-full bg-white shadow ring-2 ring-sky-200" />
+                      <div className="-ml-3 mt-2 h-6 w-6 short:h-4 short:w-4 rounded-full bg-white shadow ring-2 ring-sky-200" />
                     </div>
                   )}
                 </div>
@@ -191,7 +193,7 @@ const BathAndTeethGame: React.FC<{ repeatTrigger: number; onComplete: () => void
       ) : (
         <div className="relative flex items-center justify-center">
           {/* Big Cute Bear Mouth & Teeth */}
-          <svg width="340" height="230" viewBox="0 0 340 230" className="drop-shadow-lg">
+          <svg width={compact ? 236 : 340} height={compact ? 160 : 230} viewBox="0 0 340 230" className="drop-shadow-lg">
             <ellipse cx="170" cy="115" rx="145" ry="95" fill="#F2C89B" stroke="#7C431E" strokeWidth="5" />
             <ellipse cx="170" cy="130" rx="108" ry="62" fill="#991B1B" stroke="#7F1D1D" strokeWidth="4" />
             {/* Teeth row */}
@@ -213,12 +215,12 @@ const BathAndTeethGame: React.FC<{ repeatTrigger: number; onComplete: () => void
                 >
                   {!isCleaned ? (
                     <div
-                      className={`h-6 w-6 rounded-full bg-amber-600/90 ${
+                      className={`h-6 w-6 short:h-4 short:w-4 rounded-full bg-amber-600/90 ${
                         showHint && spot.id === 0 ? 'animate-hint-pulse ring-4 ring-[#F59E0B]' : ''
                       }`}
                     />
                   ) : (
-                    <div className="h-5 w-5 rounded-full bg-white/95 shadow ring-2 ring-sky-200 animate-pop-in" />
+                    <div className="h-5 w-5 short:h-4 short:w-4 rounded-full bg-white/95 shadow ring-2 ring-sky-200 animate-pop-in" />
                   )}
                 </div>
               );
@@ -231,9 +233,9 @@ const BathAndTeethGame: React.FC<{ repeatTrigger: number; onComplete: () => void
         style={
           toolPos
             ? { left: `${toolPos.x}%`, top: `${toolPos.y}%`, transition: 'none' }
-            : { right: '32px', bottom: '28px' }
+            : { right: compact ? '20px' : '32px', bottom: compact ? '16px' : '28px' }
         }
-        className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 ${
+        className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 short:scale-75 ${
           !toolPos && showHint ? 'animate-hint-pulse' : ''
         }`}
       >
@@ -260,6 +262,7 @@ const DayNightRoutineGame: React.FC<{ repeatTrigger: number; onComplete: () => v
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [targetMode, setTargetMode] = useState<'night' | 'day'>(() =>
     Math.random() < 0.5 ? 'night' : 'day'
   );
@@ -302,7 +305,7 @@ const DayNightRoutineGame: React.FC<{ repeatTrigger: number; onComplete: () => v
 
   return (
     <div
-      className={`relative flex h-[390px] w-full max-w-4xl items-center justify-around gap-8 rounded-[2.5rem] p-8 shadow-2xl ring-4 ring-[#E2D4BC] transition-colors duration-500 ${
+      className={`relative flex h-[390px] short:h-[268px] w-full max-w-4xl items-center justify-around gap-8 short:gap-5 rounded-[2.5rem] short:rounded-3xl p-8 short:p-4 shadow-2xl ring-4 ring-[#E2D4BC] transition-colors duration-500 ${
         isNightSky ? 'bg-indigo-950/90 text-white' : 'bg-amber-50/95'
       }`}
     >
@@ -313,17 +316,17 @@ const DayNightRoutineGame: React.FC<{ repeatTrigger: number; onComplete: () => v
         type="button"
         aria-label="Alternar Dia e Noite"
         onClick={toggleSky}
-        className="flex h-60 w-60 cursor-pointer flex-col items-center justify-center rounded-3xl border-8 border-[#92400E] shadow-inner transition-all hover:scale-105 active:scale-95 touch-none"
+        className="flex h-60 w-60 short:h-44 short:w-44 cursor-pointer flex-col items-center justify-center rounded-3xl short:rounded-2xl border-8 short:border-4 border-[#92400E] shadow-inner transition-all hover:scale-105 active:scale-95 touch-none"
         style={{ backgroundColor: isNightSky ? '#1E1B4B' : '#7DD3FC' }}
       >
         {isNightSky ? (
-          <svg width="110" height="110" viewBox="0 0 110 110">
+          <svg width={compact ? 76 : 110} height={compact ? 76 : 110} viewBox="0 0 110 110">
             <path d="M62 20 A34 34 0 1 0 90 76 A26 26 0 1 1 62 20 Z" fill="#FDE047" />
             <circle cx="28" cy="28" r="4" fill="#FEF08A" />
             <circle cx="82" cy="30" r="3" fill="#FEF08A" />
           </svg>
         ) : (
-          <svg width="110" height="110" viewBox="0 0 110 110">
+          <svg width={compact ? 76 : 110} height={compact ? 76 : 110} viewBox="0 0 110 110">
             <circle cx="55" cy="55" r="32" fill="#FDE047" stroke="#F59E0B" strokeWidth="5" />
           </svg>
         )}
@@ -333,19 +336,19 @@ const DayNightRoutineGame: React.FC<{ repeatTrigger: number; onComplete: () => v
       <button
         type="button"
         onClick={handleAction}
-        className={`relative flex h-64 w-80 cursor-pointer flex-col items-center justify-center rounded-[2rem] p-6 shadow-xl ring-4 transition-transform hover:scale-105 active:scale-95 touch-none ${
+        className={`relative flex h-64 w-80 short:h-48 short:w-60 cursor-pointer flex-col items-center justify-center rounded-[2rem] short:rounded-3xl p-6 short:p-3 shadow-xl ring-4 transition-transform hover:scale-105 active:scale-95 touch-none ${
           isNightSky ? 'bg-indigo-900/90 ring-indigo-400' : 'bg-white ring-amber-300'
         } ${showHint && !actionDone ? 'animate-hint-pulse ring-[#F59E0B]' : ''}`}
       >
         {targetMode === 'night' ? (
           <div className="relative flex flex-col items-center">
             {actionDone && (
-              <div className="-mb-10 z-10 animate-pop-in">
-                <UrsinhoBento size={125} mood="sleepy" showHat={false} />
+              <div className="-mb-10 short:-mb-7 z-10 animate-pop-in">
+                <UrsinhoBento size={compact ? 88 : 125} mood="sleepy" showHat={false} />
               </div>
             )}
             {/* Cozy Bed */}
-            <svg width="210" height="110" viewBox="0 0 210 110">
+            <svg width={compact ? 150 : 210} height={compact ? 78 : 110} viewBox="0 0 210 110">
               <rect x="10" y="30" width="16" height="72" rx="5" fill="#92400E" />
               <rect x="184" y="45" width="16" height="57" rx="5" fill="#92400E" />
               <rect x="20" y="58" width="170" height="28" rx="6" fill="#F8FAFC" />
@@ -357,10 +360,10 @@ const DayNightRoutineGame: React.FC<{ repeatTrigger: number; onComplete: () => v
           <div className="flex flex-col items-center gap-2">
             {actionDone ? (
               <div className="animate-bounce">
-                <UrsinhoBento size={150} mood="excited" waving />
+                <UrsinhoBento size={compact ? 105 : 150} mood="excited" waving />
               </div>
             ) : (
-              <IllustratedObject kind="ball" size={120} />
+              <IllustratedObject kind="ball" size={compact ? 84 : 120} />
             )}
           </div>
         )}
@@ -427,6 +430,7 @@ const DressBearGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [worn, setWorn] = useState<ClothId[]>([]);
   const bearRef = useRef<HTMLDivElement | null>(null);
 
@@ -467,18 +471,18 @@ const DressBearGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
   const nextMissing = shuffledClothes.find((c) => !worn.includes(c.id))?.id;
 
   return (
-    <div className="flex w-full max-w-4xl items-center justify-around gap-8 rounded-[2.5rem] bg-[#FFFBF2]/92 p-8 shadow-2xl ring-4 ring-[#E2D4BC]">
+    <div className="flex w-full max-w-4xl items-center justify-around gap-8 short:gap-5 rounded-[2.5rem] short:rounded-3xl bg-[#FFFBF2]/92 p-8 short:p-4 shadow-2xl ring-4 ring-[#E2D4BC]">
       <CelebrationOverlay active={celebrating} />
 
       <div
         ref={bearRef}
-        className={`flex h-72 w-72 items-center justify-center rounded-full bg-amber-50/70 ring-4 ${
+        className={`flex h-72 w-72 short:h-52 short:w-52 items-center justify-center rounded-full bg-amber-50/70 ring-4 ${
           showHint ? 'ring-[#F59E0B]' : 'ring-amber-100'
         }`}
       >
         <UrsinhoBento
           bare
-          size={220}
+          size={compact ? 156 : 220}
           mood={worn.length === 4 ? 'excited' : 'happy'}
           waving={worn.length === 4}
           showShirt={worn.includes('shirt')}
@@ -488,14 +492,14 @@ const DressBearGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-2 gap-5 short:gap-3">
         {shuffledClothes.map((c) => {
           const isWorn = worn.includes(c.id);
           const isDragging = drag.draggingId === c.id;
           return (
             <div
               key={c.id}
-              className="flex h-32 w-32 items-center justify-center rounded-3xl bg-white shadow-lg ring-4 ring-[#E2D4BC]"
+              className="flex h-32 w-32 short:h-24 short:w-24 items-center justify-center rounded-3xl short:rounded-2xl bg-white shadow-lg ring-4 ring-[#E2D4BC]"
             >
               {!isWorn && (
                 <div
@@ -514,7 +518,7 @@ const DressBearGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
                     showHint && c.id === nextMissing && !isDragging ? 'animate-hint-pulse' : ''
                   }`}
                 >
-                  <ClothSvg id={c.id} size={94} />
+                  <ClothSvg id={c.id} size={compact ? 64 : 94} />
                 </div>
               )}
             </div>
@@ -573,6 +577,7 @@ const EmotionsMirrorGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [idx, setIdx] = useState(0);
   const [wrongEm, setWrongEm] = useState<EmotionId | null>(null);
   const [picked, setPicked] = useState<EmotionId | null>(null);
@@ -615,15 +620,15 @@ const EmotionsMirrorGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
   };
 
   return (
-    <div className="flex w-full max-w-4xl flex-col items-center gap-6">
+    <div className="flex w-full max-w-4xl flex-col items-center gap-6 short:gap-3">
       <CelebrationOverlay active={celebrating} />
 
       {/* Story Vignette Card */}
-      <div className="flex h-52 w-full max-w-xl items-center justify-center gap-8 rounded-[2.2rem] bg-[#FFFBF2]/95 p-6 shadow-2xl ring-4 ring-[#E2D4BC]">
+      <div className="flex h-52 short:h-34 w-full max-w-xl items-center justify-center gap-8 short:gap-5 rounded-[2.2rem] short:rounded-3xl bg-[#FFFBF2]/95 p-6 short:p-3 shadow-2xl ring-4 ring-[#E2D4BC]">
         {scene.answer === 'sad' && (
           <>
-            <IllustratedObject kind="cat" size={125} />
-            <svg width="100" height="100" viewBox="0 0 100 100">
+            <IllustratedObject kind="cat" size={compact ? 84 : 125} />
+            <svg width={compact ? 70 : 100} height={compact ? 70 : 100} viewBox="0 0 100 100">
               <polygon points="35,45 55,45 45,88" fill="#F59E0B" />
               <ellipse cx="64" cy="76" rx="22" ry="11" fill="#F472B6" />
               <circle cx="56" cy="72" r="9" fill="#FBCFE8" />
@@ -632,8 +637,8 @@ const EmotionsMirrorGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
         )}
         {scene.answer === 'happy' && (
           <>
-            <IllustratedObject kind="dog" size={125} />
-            <svg width="105" height="105" viewBox="0 0 100 100">
+            <IllustratedObject kind="dog" size={compact ? 84 : 125} />
+            <svg width={compact ? 72 : 105} height={compact ? 72 : 105} viewBox="0 0 100 100">
               <rect x="18" y="34" width="64" height="54" rx="8" fill="#EF4444" stroke="#991B1B" strokeWidth="3" />
               <rect x="44" y="34" width="12" height="54" fill="#FDE047" />
               <rect x="18" y="54" width="64" height="12" fill="#FDE047" />
@@ -644,8 +649,8 @@ const EmotionsMirrorGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
         )}
         {scene.answer === 'angry' && (
           <>
-            <IllustratedObject kind="monkey" size={125} />
-            <svg width="105" height="100" viewBox="0 0 100 100">
+            <IllustratedObject kind="monkey" size={compact ? 84 : 125} />
+            <svg width={compact ? 72 : 105} height={compact ? 68 : 100} viewBox="0 0 100 100">
               <rect x="14" y="64" width="26" height="22" rx="4" transform="rotate(-22 14 64)" fill="#3B82F6" />
               <rect x="48" y="58" width="26" height="22" rx="4" transform="rotate(28 48 58)" fill="#EF4444" />
               <polygon points="36,30 48,14 58,30" fill="#22C55E" transform="rotate(-35 45 25)" />
@@ -655,14 +660,14 @@ const EmotionsMirrorGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
       </div>
 
       {/* 3 Big Emotion Faces */}
-      <div className="flex items-center justify-center gap-8">
+      <div className="flex items-center justify-center gap-8 short:gap-5">
         {emotionOrder.map((em) => (
           <button
             key={em}
             type="button"
             aria-label={em}
             onClick={() => handleChoose(em)}
-            className={`flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-white shadow-xl ring-4 transition-transform hover:scale-110 active:scale-95 touch-none ${
+            className={`flex h-36 w-36 short:h-24 short:w-24 cursor-pointer items-center justify-center rounded-full bg-white shadow-xl ring-4 transition-transform hover:scale-110 active:scale-95 touch-none ${
               picked === em
                 ? 'ring-[#16A34A] scale-110'
                 : showHint && em === scene.answer
@@ -670,7 +675,7 @@ const EmotionsMirrorGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
                 : 'ring-[#E2D4BC]'
             } ${wrongEm === em ? 'animate-gentle-bounce' : ''}`}
           >
-            <EmotionFaceSvg emotion={em} size={108} />
+            <EmotionFaceSvg emotion={em} size={compact ? 68 : 108} />
           </button>
         ))}
       </div>

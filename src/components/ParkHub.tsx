@@ -3,6 +3,7 @@ import { AREAS, BACKDROPS, type AreaId, type MinigameId } from '../types/game';
 import { soundEngine } from '../audio/soundEngine';
 import { UrsinhoBento } from './UrsinhoBento';
 import { AreaLandmarkSvg } from './MinigameIcons';
+import { useCompactHeight } from '../hooks/useCompactHeight';
 
 interface ParkHubProps {
   isFirstVisit: boolean;
@@ -21,6 +22,7 @@ export const ParkHub: React.FC<ParkHubProps> = ({
 }) => {
   const [bouncingScenery, setBouncingScenery] = useState<string | null>(null);
   const hintTimerRef = useRef<number | null>(null);
+  const compact = useCompactHeight();
 
   const resetHint = () => {
     if (hintTimerRef.current !== null) {
@@ -75,7 +77,7 @@ export const ParkHub: React.FC<ParkHubProps> = ({
         type="button"
         aria-label="Sol sorridente"
         onClick={() => handleSceneryTap('sun', 'scenery_sun')}
-        className={`absolute left-[49%] top-[6%] z-10 -translate-x-1/2 cursor-pointer transition-transform hover:scale-110 active:scale-95 touch-none ${
+        className={`absolute left-[49%] top-[6%] short:top-[11%] short:scale-75 z-10 -translate-x-1/2 cursor-pointer transition-transform hover:scale-110 active:scale-95 touch-none ${
           bouncingScenery === 'sun' ? 'scale-125 rotate-45' : ''
         }`}
       >
@@ -102,7 +104,7 @@ export const ParkHub: React.FC<ParkHubProps> = ({
         type="button"
         aria-label="Nuvem fofinha"
         onClick={() => handleSceneryTap('cloud', 'scenery_cloud')}
-        className={`absolute left-[26%] top-[9%] z-10 cursor-pointer animate-float-slow transition-transform active:scale-95 touch-none ${
+        className={`absolute left-[26%] top-[9%] short:top-[13%] short:scale-75 z-10 cursor-pointer animate-float-slow transition-transform active:scale-95 touch-none ${
           bouncingScenery === 'cloud' ? 'scale-125' : ''
         }`}
       >
@@ -119,7 +121,7 @@ export const ParkHub: React.FC<ParkHubProps> = ({
         type="button"
         aria-label="Passarinho cantor"
         onClick={() => handleSceneryTap('bird', 'scenery_bird')}
-        className={`absolute right-[19%] top-[13%] z-10 cursor-pointer animate-float-slow transition-transform active:scale-95 touch-none ${
+        className={`absolute right-[19%] top-[13%] short:top-[16%] short:scale-75 z-10 cursor-pointer animate-float-slow transition-transform active:scale-95 touch-none ${
           bouncingScenery === 'bird' ? '-translate-y-4 scale-125' : ''
         }`}
       >
@@ -137,7 +139,7 @@ export const ParkHub: React.FC<ParkHubProps> = ({
         type="button"
         aria-label="Florzinhas"
         onClick={() => handleSceneryTap('flower', 'scenery_flower')}
-        className={`absolute bottom-[8%] left-[9%] z-10 cursor-pointer transition-transform hover:scale-110 active:scale-95 touch-none ${
+        className={`absolute bottom-[8%] left-[9%] short:bottom-[3%] short:scale-75 z-10 cursor-pointer transition-transform hover:scale-110 active:scale-95 touch-none ${
           bouncingScenery === 'flower' ? 'scale-125 rotate-12' : ''
         }`}
       >
@@ -157,7 +159,7 @@ export const ParkHub: React.FC<ParkHubProps> = ({
         type="button"
         aria-label="Laguinho"
         onClick={() => handleSceneryTap('pond', 'scenery_pond')}
-        className={`absolute bottom-[7%] left-[25%] z-10 cursor-pointer transition-transform hover:scale-105 active:scale-95 touch-none ${
+        className={`absolute bottom-[7%] left-[25%] short:bottom-[2%] short:scale-75 z-10 cursor-pointer transition-transform hover:scale-105 active:scale-95 touch-none ${
           bouncingScenery === 'pond' ? 'scale-110' : ''
         }`}
       >
@@ -173,7 +175,7 @@ export const ParkHub: React.FC<ParkHubProps> = ({
         type="button"
         aria-label="Árvore do parque"
         onClick={() => handleSceneryTap('tree', 'scenery_tree')}
-        className={`absolute bottom-[10%] right-[7%] z-10 cursor-pointer transition-transform hover:scale-105 active:scale-95 touch-none ${
+        className={`absolute bottom-[10%] right-[7%] short:bottom-[4%] short:scale-75 z-10 cursor-pointer transition-transform hover:scale-105 active:scale-95 touch-none ${
           bouncingScenery === 'tree' ? 'animate-gentle-bounce' : ''
         }`}
       >
@@ -190,6 +192,7 @@ export const ParkHub: React.FC<ParkHubProps> = ({
       {AREAS.map((area) => {
         const doneCount = area.minigames.filter((m) => completedIds.has(m.id)).length;
         const totalCount = area.minigames.length;
+        const topPct = compact ? Math.min(76, Math.max(32, area.hubPosition.y)) : area.hubPosition.y;
         return (
           <button
             key={area.id}
@@ -201,21 +204,21 @@ export const ParkHub: React.FC<ParkHubProps> = ({
             }}
             style={{
               left: `${area.hubPosition.x}%`,
-              top: `${area.hubPosition.y}%`,
+              top: `${topPct}%`,
             }}
             className="group absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95 touch-none"
           >
             <div className="relative flex flex-col items-center">
-              <div className="rounded-3xl bg-[#FFFBF2]/95 p-2 shadow-xl ring-4 ring-white/90 transition-transform group-hover:ring-[#F59E0B]">
-                <AreaLandmarkSvg areaId={area.id} size={96} />
+              <div className="rounded-3xl short:rounded-2xl bg-[#FFFBF2]/95 p-2 short:p-1.5 shadow-xl ring-4 short:ring-2 ring-white/90 transition-transform group-hover:ring-[#F59E0B]">
+                <AreaLandmarkSvg areaId={area.id} size={compact ? 54 : 96} />
               </div>
               {/* Star progress dots (purely visual, no reading) */}
-              <div className="mt-1.5 flex items-center gap-1 rounded-full bg-[#FFFBF2]/95 px-2.5 py-1 shadow ring-2 ring-[#E2D4BC]">
+              <div className="mt-1.5 short:mt-0.5 flex items-center gap-1 short:gap-0.5 rounded-full bg-[#FFFBF2]/95 px-2.5 py-1 short:px-1.5 short:py-0.5 shadow ring-2 short:ring-1 ring-[#E2D4BC]">
                 {area.minigames.map((m, i) => (
                   <svg
                     key={m.id}
-                    width="15"
-                    height="15"
+                    width={compact ? 11 : 15}
+                    height={compact ? 11 : 15}
                     viewBox="0 0 24 24"
                     fill={i < doneCount || completedIds.has(m.id) ? '#F59E0B' : '#E5E7EB'}
                   >
@@ -230,11 +233,11 @@ export const ParkHub: React.FC<ParkHubProps> = ({
       })}
 
       {/* Ursinho Bento Companion in the Foreground Clearing */}
-      <div className="pointer-events-auto absolute bottom-2 left-1/2 z-20 -translate-x-1/2">
+      <div className="pointer-events-auto absolute bottom-2 short:bottom-1 left-1/2 z-20 -translate-x-1/2">
         <UrsinhoBento
           speaking={isSpeaking}
           waving={isFirstVisit || isSpeaking}
-          size={158}
+          size={compact ? 94 : 158}
           onClick={() => {
             soundEngine.playTap();
             void soundEngine.speak('hub_welcome');

@@ -12,7 +12,14 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        useCredentials: true,
+        includeAssets: [
+          'icon.svg',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+        ],
         manifest: {
           id: '/',
           name: 'O Parque do Ursinho Bento',
@@ -49,8 +56,22 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,mp3,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,svg}', 'pwa-*.png', 'apple-touch-icon.png', 'sprites/*.png'],
           runtimeCaching: [
+            {
+              urlPattern: /\/sprites\/objects\/.*\.png$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'object-sprites-cache',
+                expiration: {
+                  maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /\/src\/assets\/images\/.*\.(?:png|jpg|jpeg|webp)$/i,
               handler: 'CacheFirst',
@@ -111,7 +132,6 @@ export default defineConfig(() => {
         },
         devOptions: {
           enabled: true,
-          type: 'module',
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like

@@ -7,6 +7,7 @@ import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
 import { derangeArray, shuffleArray } from '../../utils/random';
+import { useCompactHeight } from '../../hooks/useCompactHeight';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -16,7 +17,7 @@ interface GameProps {
 
 export const TreehouseGames: React.FC<GameProps> = ({ minigameId, repeatTrigger, onComplete }) => {
   return (
-    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6">
+    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6 short:pt-14 short:pb-2 short:px-3">
       <img
         src={BACKDROPS.treehouse}
         alt="Casa da Árvore"
@@ -77,6 +78,7 @@ const ShapeSorterGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [placed, setPlaced] = useState<ShapeType[]>([]);
   const [wrongId, setWrongId] = useState<ShapeType | null>(null);
   const slotRefs = useRef<Record<ShapeType, HTMLElement | null>>({
@@ -136,11 +138,11 @@ const ShapeSorterGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
   const trayShapes = React.useMemo(() => derangeArray(boardShapes), [boardShapes]);
 
   return (
-    <div className="flex w-full max-w-4xl flex-col items-center gap-7">
+    <div className="flex w-full max-w-4xl flex-col items-center gap-7 short:gap-3">
       <CelebrationOverlay active={celebrating} />
 
       {/* Wooden Board with Cutouts */}
-      <div className="grid grid-cols-4 gap-5 rounded-[2.2rem] bg-[#D9A76C] p-6 sm:p-8 shadow-2xl ring-4 ring-[#92400E]/40">
+      <div className="grid grid-cols-4 gap-5 short:gap-3 rounded-[2.2rem] short:rounded-3xl bg-[#D9A76C] p-6 sm:p-8 short:p-3 shadow-2xl ring-4 ring-[#92400E]/40">
         {boardShapes.map((s) => {
           const isPlaced = placed.includes(s.id);
           const shouldPulse = showHint && s.id === nextUnplaced;
@@ -150,16 +152,16 @@ const ShapeSorterGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
               ref={(el) => {
                 slotRefs.current[s.id] = el;
               }}
-              className={`flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-3xl bg-[#A46E36]/45 shadow-inner ${
+              className={`flex h-28 w-28 sm:h-32 sm:w-32 short:h-20 short:w-20 items-center justify-center rounded-3xl short:rounded-2xl bg-[#A46E36]/45 shadow-inner ${
                 shouldPulse ? 'animate-hint-pulse ring-4 ring-[#F59E0B]' : ''
               }`}
             >
               {isPlaced ? (
                 <div className="animate-pop-in">
-                  <ShapeSvg shape={s.id} fill={s.color} stroke={s.stroke} size={92} />
+                  <ShapeSvg shape={s.id} fill={s.color} stroke={s.stroke} size={compact ? 54 : 92} />
                 </div>
               ) : (
-                <ShapeSvg shape={s.id} fill="#784C21" stroke="#5C3814" size={88} />
+                <ShapeSvg shape={s.id} fill="#784C21" stroke="#5C3814" size={compact ? 52 : 88} />
               )}
             </div>
           );
@@ -167,10 +169,10 @@ const ShapeSorterGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
       </div>
 
       {/* Colored Pieces Tray */}
-      <div className="flex min-h-[120px] items-center justify-center gap-6 sm:gap-10 rounded-3xl bg-[#FFFBF2]/90 px-8 py-4 shadow-xl ring-4 ring-[#E2D4BC]">
+      <div className="flex min-h-[120px] short:min-h-[78px] items-center justify-center gap-6 sm:gap-10 short:gap-6 rounded-3xl short:rounded-2xl bg-[#FFFBF2]/90 px-8 py-4 short:px-5 short:py-2 shadow-xl ring-4 ring-[#E2D4BC]">
         {trayShapes.map((s) => {
           if (placed.includes(s.id)) {
-            return <div key={s.id} className="h-24 w-24 opacity-0" />;
+            return <div key={s.id} className="h-24 w-24 short:h-[54px] short:w-[54px] opacity-0" />;
           }
           const isDragging = drag.draggingId === s.id;
           const shouldPulse = showHint && s.id === nextUnplaced && !isDragging;
@@ -192,7 +194,7 @@ const ShapeSorterGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
                 !isDragging ? 'transition-transform hover:scale-105' : ''
               } ${wrongId === s.id ? 'animate-gentle-bounce' : ''} ${shouldPulse ? 'animate-hint-pulse' : ''}`}
             >
-              <ShapeSvg shape={s.id} fill={s.color} stroke={s.stroke} size={92} />
+              <ShapeSvg shape={s.id} fill={s.color} stroke={s.stroke} size={compact ? 54 : 92} />
             </div>
           );
         })}
@@ -229,6 +231,7 @@ const MagicPaintGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [taskIdx, setTaskIdx] = useState(0);
   const [painted, setPainted] = useState(false);
   const [wrongCan, setWrongCan] = useState<PaintColor | null>(null);
@@ -273,15 +276,15 @@ const MagicPaintGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   };
 
   return (
-    <div className="flex w-full max-w-4xl flex-col items-center gap-6">
+    <div className="flex w-full max-w-4xl flex-col items-center gap-6 short:gap-3">
       <CelebrationOverlay active={celebrating} />
 
       {/* Drawing Canvas */}
-      <div className="relative flex h-64 w-80 sm:w-96 items-center justify-center rounded-[2.2rem] bg-white shadow-2xl ring-4 ring-[#E2D4BC]">
+      <div className="relative flex h-64 w-80 sm:w-96 short:h-40 short:w-64 items-center justify-center rounded-[2.2rem] short:rounded-3xl bg-white shadow-2xl ring-4 ring-[#E2D4BC]">
         <div className={painted ? 'animate-pop-in' : ''}>
           <IllustratedObject
             kind={task.object}
-            size={180}
+            size={compact ? 116 : 180}
             outlineOnly={!painted}
             colorOverride={painted ? task.hex : undefined}
           />
@@ -289,7 +292,7 @@ const MagicPaintGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
       </div>
 
       {/* Paint Cans */}
-      <div className="flex items-center justify-center gap-5 sm:gap-8">
+      <div className="flex items-center justify-center gap-5 sm:gap-8 short:gap-5">
         {visibleCans.map((can) => {
           const isTarget = can.color === task.targetColor;
           return (
@@ -302,7 +305,7 @@ const MagicPaintGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
                 wrongCan === can.color ? 'animate-gentle-bounce' : ''
               } ${showHint && isTarget ? 'animate-hint-pulse' : ''}`}
             >
-              <svg width="96" height="106" viewBox="0 0 96 106" className="drop-shadow-lg">
+              <svg width={compact ? 64 : 96} height={compact ? 70 : 106} viewBox="0 0 96 106" className="drop-shadow-lg">
                 {/* Rim & body */}
                 <rect x="14" y="24" width="68" height="72" rx="10" fill="#E2E8F0" stroke="#475569" strokeWidth="3" />
                 <rect x="14" y="48" width="68" height="28" fill={can.hex} opacity="0.9" />
@@ -341,6 +344,7 @@ const BigOrSmallGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<'big' | 'small' | null>(null);
   const [wrongSide, setWrongSide] = useState<'big' | 'small' | null>(null);
@@ -387,7 +391,7 @@ const BigOrSmallGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
         type="button"
         aria-label={choice === 'big' ? 'Grande' : 'Pequeno'}
         onClick={() => handleChoose(choice)}
-        className={`flex h-72 w-72 sm:w-80 cursor-pointer items-center justify-center rounded-[2.2rem] bg-[#FFFBF2]/95 shadow-2xl ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
+        className={`flex h-72 w-72 sm:w-80 short:h-52 short:w-52 cursor-pointer items-center justify-center rounded-[2.2rem] short:rounded-3xl bg-[#FFFBF2]/95 shadow-2xl ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
           isPicked
             ? 'ring-[#16A34A] scale-105 bg-emerald-50'
             : showHint && isCorrect
@@ -396,14 +400,17 @@ const BigOrSmallGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
         } ${wrongSide === choice ? 'animate-gentle-bounce' : ''}`}
       >
         <div className={isPicked ? 'animate-bounce' : ''}>
-          <IllustratedObject kind={task.kind} size={choice === 'big' ? 210 : 86} />
+          <IllustratedObject
+            kind={task.kind}
+            size={choice === 'big' ? (compact ? 148 : 210) : (compact ? 62 : 86)}
+          />
         </div>
       </button>
     );
   };
 
   return (
-    <div className="flex items-center justify-center gap-10 sm:gap-14">
+    <div className="flex items-center justify-center gap-10 sm:gap-14 short:gap-6">
       <CelebrationOverlay active={celebrating} />
       {bigOnLeft ? (
         <>

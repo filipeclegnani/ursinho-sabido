@@ -7,6 +7,7 @@ import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
 import { shuffleArray } from '../../utils/random';
+import { useCompactHeight } from '../../hooks/useCompactHeight';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -16,7 +17,7 @@ interface GameProps {
 
 export const KitchenGames: React.FC<GameProps> = ({ minigameId, repeatTrigger, onComplete }) => {
   return (
-    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6">
+    <div className="relative h-full w-full overflow-hidden pt-20 pb-6 px-6 short:pt-14 short:pb-2 short:px-3">
       <img
         src={BACKDROPS.kitchen}
         alt="Cozinha e Piquenique"
@@ -54,6 +55,7 @@ const SpatialToyGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [taskIdx, setTaskIdx] = useState(0);
   const [placed, setPlaced] = useState(false);
   const [wrongBounce, setWrongBounce] = useState(false);
@@ -119,39 +121,39 @@ const SpatialToyGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
         showHint && !isDraggingToy ? 'animate-hint-pulse' : ''
       } ${extraClass}`}
     >
-      <IllustratedObject kind={task.toy} size={102} />
+      <IllustratedObject kind={task.toy} size={compact ? 72 : 102} />
     </div>
   );
 
   return (
-    <div className="flex w-full max-w-4xl items-center justify-center gap-10 rounded-[2.4rem] bg-[#FFFBF2]/92 p-8 shadow-2xl ring-4 ring-[#E2D4BC]">
+    <div className="flex w-full max-w-4xl items-center justify-center gap-10 short:gap-6 rounded-[2.4rem] short:rounded-3xl bg-[#FFFBF2]/92 p-8 short:p-4 shadow-2xl ring-4 ring-[#E2D4BC]">
       <CelebrationOverlay active={celebrating} />
 
       {task.scene === 'box' ? (
-        <div className="flex items-end gap-12">
+        <div className="flex items-end gap-12 short:gap-6">
           {/* Zone A: Inside Box */}
           <div
             ref={(el) => {
               zoneRefs.current.a = el;
             }}
-            className={`relative flex h-56 w-56 flex-col items-center justify-end rounded-3xl p-4 ${
+            className={`relative flex h-56 w-56 short:h-40 short:w-40 flex-col items-center justify-end rounded-3xl p-4 short:p-2 ${
               showHint && task.targetZone === 'in' ? 'animate-hint-pulse ring-4 ring-[#F59E0B] bg-amber-50/70' : ''
             }`}
           >
             {/* Wooden Box */}
-            <div className="relative flex h-36 w-48 items-center justify-center rounded-2xl border-4 border-[#92400E] bg-[#D97706] shadow-lg">
+            <div className="relative flex h-36 w-48 short:h-28 short:w-36 items-center justify-center rounded-2xl border-4 border-[#92400E] bg-[#D97706] shadow-lg">
               {placed && task.targetZone === 'in' && (
-                <div className="-translate-y-4 animate-pop-in">
-                  <IllustratedObject kind={task.toy} size={90} />
+                <div className="-translate-y-4 short:-translate-y-2 animate-pop-in">
+                  <IllustratedObject kind={task.toy} size={compact ? 64 : 90} />
                 </div>
               )}
 
               {/* In 'out' mode, the real draggable toy starts tucked INSIDE the box! */}
-              {!placed && task.targetZone === 'out' && renderDraggableToy('relative z-20 -translate-y-4')}
+              {!placed && task.targetZone === 'out' && renderDraggableToy('relative z-20 -translate-y-4 short:-translate-y-2')}
 
               {/* Front box lip (stays behind toy once lifted) */}
               <div
-                className={`pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-xl border-t-4 border-[#B45309] bg-[#F59E0B]/90 ${
+                className={`pointer-events-none absolute inset-x-0 bottom-0 h-16 short:h-12 rounded-b-xl border-t-4 border-[#B45309] bg-[#F59E0B]/90 ${
                   isDraggingToy ? 'z-10' : 'z-30'
                 }`}
               />
@@ -163,41 +165,41 @@ const SpatialToyGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
             ref={(el) => {
               zoneRefs.current.b = el;
             }}
-            className={`flex h-44 w-52 items-center justify-center rounded-full border-4 border-dashed border-emerald-400 bg-emerald-50/85 ${
+            className={`flex h-44 w-52 short:h-32 short:w-40 items-center justify-center rounded-full border-4 border-dashed border-emerald-400 bg-emerald-50/85 ${
               showHint && task.targetZone === 'out' ? 'animate-hint-pulse ring-4 ring-[#F59E0B]' : ''
             }`}
           >
             {placed && task.targetZone === 'out' && (
               <div className="animate-pop-in">
-                <IllustratedObject kind={task.toy} size={96} />
+                <IllustratedObject kind={task.toy} size={compact ? 70 : 96} />
               </div>
             )}
           </div>
         </div>
       ) : (
-        <div className="relative flex h-72 w-80 flex-col items-center justify-between">
+        <div className="relative flex h-72 w-80 short:h-52 short:w-64 flex-col items-center justify-between">
           {/* Zone A: On top of table */}
           <div
             ref={(el) => {
               zoneRefs.current.a = el;
             }}
-            className={`flex h-28 w-64 items-end justify-center rounded-2xl pb-1 ${
+            className={`flex h-28 w-64 short:h-20 short:w-52 items-end justify-center rounded-2xl pb-1 ${
               showHint && task.targetZone === 'on' ? 'animate-hint-pulse ring-4 ring-[#F59E0B] bg-amber-50/60' : ''
             }`}
           >
             {placed && task.targetZone === 'on' && (
               <div className="animate-pop-in">
-                <IllustratedObject kind={task.toy} size={90} />
+                <IllustratedObject kind={task.toy} size={compact ? 64 : 90} />
               </div>
             )}
           </div>
 
           {/* Wooden Table */}
-          <div className="relative w-72">
-            <div className="h-7 w-full rounded-xl border-2 border-[#78350F] bg-[#B45309] shadow-md" />
+          <div className="relative w-72 short:w-56">
+            <div className="h-7 short:h-5 w-full rounded-xl border-2 border-[#78350F] bg-[#B45309] shadow-md" />
             <div className="mx-6 flex justify-between">
-              <div className="h-32 w-5 rounded-b-lg bg-[#92400E]" />
-              <div className="h-32 w-5 rounded-b-lg bg-[#92400E]" />
+              <div className="h-32 short:h-22 w-5 short:w-4 rounded-b-lg bg-[#92400E]" />
+              <div className="h-32 short:h-22 w-5 short:w-4 rounded-b-lg bg-[#92400E]" />
             </div>
 
             {/* Zone B: Under table */}
@@ -205,13 +207,13 @@ const SpatialToyGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
               ref={(el) => {
                 zoneRefs.current.b = el;
               }}
-              className={`absolute bottom-1 left-1/2 flex h-28 w-48 -translate-x-1/2 items-center justify-center rounded-2xl ${
+              className={`absolute bottom-1 left-1/2 flex h-28 w-48 short:h-20 short:w-40 -translate-x-1/2 items-center justify-center rounded-2xl ${
                 showHint && task.targetZone === 'under' ? 'animate-hint-pulse ring-4 ring-[#F59E0B] bg-amber-50/60' : ''
               }`}
             >
               {placed && task.targetZone === 'under' && (
                 <div className="animate-pop-in">
-                  <IllustratedObject kind={task.toy} size={88} />
+                  <IllustratedObject kind={task.toy} size={compact ? 62 : 88} />
                 </div>
               )}
             </div>
@@ -221,7 +223,7 @@ const SpatialToyGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
 
       {/* Draggable Toy beside scene for 'in', 'on', 'under' (direct toy, no detached card) */}
       {!placed && task.targetZone !== 'out' && (
-        <div className="flex h-40 w-40 items-center justify-center rounded-full bg-amber-100/60 ring-2 ring-amber-200/70">
+        <div className="flex h-40 w-40 short:h-28 short:w-28 items-center justify-center rounded-full bg-amber-100/60 ring-2 ring-amber-200/70">
           {renderDraggableToy()}
         </div>
       )}
@@ -234,6 +236,7 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [modeIdx, setModeIdx] = useState(0);
   const [fillPct, setFillPct] = useState(0);
   const [pouring, setPouring] = useState(false);
@@ -330,11 +333,11 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
   const isDraggingPitcher = drag.draggingId === 'pitcher';
 
   return (
-    <div className="flex w-full max-w-4xl items-center justify-center rounded-[2.4rem] bg-[#FFFBF2]/92 p-8 shadow-2xl ring-4 ring-[#E2D4BC]">
+    <div className="flex w-full max-w-4xl items-center justify-center rounded-[2.4rem] short:rounded-3xl bg-[#FFFBF2]/92 p-8 short:p-4 shadow-2xl ring-4 ring-[#E2D4BC]">
       <CelebrationOverlay active={celebrating} />
 
       {mode === 'fill' ? (
-        <div className="flex h-80 w-full items-end justify-center gap-20 pb-4">
+        <div className="flex h-80 short:h-56 w-full items-end justify-center gap-20 short:gap-12 pb-4 short:pb-1">
           {/* Draggable Pitcher */}
           <div
             {...getDragProps('pitcher', celebrating || fillPct >= 100)}
@@ -353,8 +356,8 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
             } ${showHint && !isDraggingPitcher ? 'animate-hint-pulse' : ''}`}
           >
             <svg
-              width="160"
-              height="170"
+              width={compact ? 108 : 160}
+              height={compact ? 115 : 170}
               viewBox="0 0 160 170"
               className={`drop-shadow-xl transition-transform duration-150 ${
                 pouring ? 'rotate-[32deg]' : ''
@@ -370,7 +373,7 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
           {/* Glass + Generous Pour Zone Above It */}
           <div ref={pourZoneRef} className="relative flex flex-col items-center">
             <div
-              className={`mb-2 flex h-28 w-44 items-center justify-center rounded-full border-4 border-dashed transition-colors ${
+              className={`mb-2 short:mb-1 flex h-28 w-44 short:h-16 short:w-32 items-center justify-center rounded-full border-4 border-dashed transition-colors ${
                 pouring
                   ? 'border-sky-400/80 bg-sky-100/40'
                   : showHint
@@ -379,14 +382,14 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
               }`}
             >
               {pouring && (
-                <div className="h-28 w-4 translate-y-6 rounded-full bg-gradient-to-b from-sky-300 to-sky-500 animate-pulse" />
+                <div className="h-28 short:h-16 w-4 translate-y-6 short:translate-y-4 rounded-full bg-gradient-to-b from-sky-300 to-sky-500 animate-pulse" />
               )}
             </div>
-            <GlassSvg fillPct={fillPct} size={170} />
+            <GlassSvg fillPct={fillPct} size={compact ? 110 : 170} />
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-center gap-14">
+        <div className="flex items-center justify-center gap-14 short:gap-8">
           {(fullOnLeft ? (['full', 'empty'] as const) : (['empty', 'full'] as const)).map((kind) => {
             const isTarget = (mode === 'compare_full' && kind === 'full') || (mode === 'compare_empty' && kind === 'empty');
             return (
@@ -395,11 +398,11 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
                 type="button"
                 aria-label={kind === 'full' ? 'Copo cheio' : 'Copo vazio'}
                 onClick={() => handleCupChoice(kind)}
-                className={`flex h-64 w-56 cursor-pointer items-center justify-center rounded-[2rem] bg-white p-6 shadow-xl ring-4 transition-transform hover:scale-105 active:scale-95 touch-none ${
+                className={`flex h-64 w-56 short:h-48 short:w-44 cursor-pointer items-center justify-center rounded-[2rem] short:rounded-3xl bg-white p-6 short:p-3 shadow-xl ring-4 transition-transform hover:scale-105 active:scale-95 touch-none ${
                   showHint && isTarget ? 'ring-[#F59E0B] animate-hint-pulse' : 'ring-[#E2D4BC]'
                 } ${wrongSide === kind ? 'animate-gentle-bounce' : ''}`}
               >
-                <GlassSvg fillPct={kind === 'full' ? 88 : 0} size={160} />
+                <GlassSvg fillPct={kind === 'full' ? 88 : 0} size={compact ? 112 : 160} />
               </button>
             );
           })}
@@ -446,6 +449,7 @@ const OddOneOutGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
@@ -516,7 +520,7 @@ const OddOneOutGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
   };
 
   return (
-    <div className="flex items-center justify-center gap-8 sm:gap-12">
+    <div className="flex items-center justify-center gap-8 sm:gap-12 short:gap-4">
       <CelebrationOverlay active={celebrating} />
       {task.items.map((kind, i) => {
         const isSelected = selected.includes(i);
@@ -529,7 +533,7 @@ const OddOneOutGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
             key={i}
             type="button"
             onClick={() => handleTap(i)}
-            className={`flex h-56 w-56 sm:h-64 sm:w-64 cursor-pointer items-center justify-center rounded-[2.2rem] bg-[#FFFBF2]/95 shadow-2xl ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
+            className={`flex h-56 w-56 sm:h-64 sm:w-64 short:h-44 short:w-44 cursor-pointer items-center justify-center rounded-[2.2rem] short:rounded-3xl bg-[#FFFBF2]/95 shadow-2xl ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
               isSelected
                 ? 'ring-[#16A34A] bg-emerald-50 scale-105'
                 : showHint && isTarget
@@ -537,7 +541,7 @@ const OddOneOutGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
                 : 'ring-[#E2D4BC]'
             } ${wrongIdx === i ? 'animate-gentle-bounce' : ''}`}
           >
-            <IllustratedObject kind={kind} size={135} />
+            <IllustratedObject kind={kind} size={compact ? 102 : 135} />
           </button>
         );
       })}
@@ -562,6 +566,7 @@ const MoreOrLessGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   repeatTrigger,
   onComplete,
 }) => {
+  const compact = useCompactHeight();
   const [idx, setIdx] = useState(0);
   const [countedIdx, setCountedIdx] = useState<number>(-1);
   const [chosenSide, setChosenSide] = useState<'left' | 'right' | null>(null);
@@ -636,7 +641,7 @@ const MoreOrLessGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
         key={side}
         type="button"
         onClick={() => handlePlateTap(side)}
-        className={`relative flex h-72 w-80 sm:w-96 cursor-pointer flex-wrap items-center justify-center gap-3 rounded-full bg-white p-8 shadow-2xl ring-8 transition-all hover:scale-105 active:scale-95 touch-none ${
+        className={`relative flex h-72 w-80 sm:w-96 short:h-52 short:w-64 cursor-pointer flex-wrap items-center justify-center gap-3 short:gap-1.5 rounded-full bg-white p-8 short:p-4 shadow-2xl ring-8 short:ring-4 transition-all hover:scale-105 active:scale-95 touch-none ${
           isChosen
             ? 'ring-[#16A34A] bg-emerald-50'
             : showHint && isCorrect
@@ -651,7 +656,10 @@ const MoreOrLessGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
               isChosen && i <= countedIdx ? 'scale-125 drop-shadow-md' : ''
             }`}
           >
-            <IllustratedObject kind={task.kind} size={count > 3 ? 64 : 84} />
+            <IllustratedObject
+              kind={task.kind}
+              size={compact ? (count > 3 ? 42 : 56) : count > 3 ? 64 : 84}
+            />
           </div>
         ))}
       </button>
@@ -659,7 +667,7 @@ const MoreOrLessGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   };
 
   return (
-    <div className="flex items-center justify-center gap-10 sm:gap-14">
+    <div className="flex items-center justify-center gap-10 sm:gap-14 short:gap-6">
       <CelebrationOverlay active={celebrating} />
       {renderPlate('left', task.leftCount)}
       {renderPlate('right', task.rightCount)}

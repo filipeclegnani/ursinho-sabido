@@ -5,8 +5,8 @@ import { VOICE_ENTRIES } from './audio/voiceManifest';
 import { AreaSelectorView } from './components/AreaSelectorView';
 import { GlobalHud } from './components/GlobalHud';
 import { ParkHub } from './components/ParkHub';
-import { PWAInstallButton } from './components/PWAInstallButton';
 import { UrsinhoBento } from './components/UrsinhoBento';
+import { useCompactHeight } from './hooks/useCompactHeight';
 import { FarmGames } from './components/games/FarmGames';
 import { HouseGames } from './components/games/HouseGames';
 import { KitchenGames } from './components/games/KitchenGames';
@@ -37,6 +37,7 @@ export function App() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [repeatTrigger, setRepeatTrigger] = useState(0);
   const [completedIds, setCompletedIds] = useState<Set<MinigameId>>(() => loadCompleted());
+  const compact = useCompactHeight();
 
   useEffect(() => {
     const unsub = soundEngine.onSpeakChange(setIsSpeaking);
@@ -98,21 +99,20 @@ export function App() {
         />
         <div className="pointer-events-none absolute inset-0 bg-[#FFFBF2]/30" />
 
-        <div className="relative z-10 flex flex-col items-center gap-6 rounded-[3rem] bg-[#FFFBF2]/95 px-12 py-10 shadow-2xl ring-8 ring-white animate-pop-in">
-          <UrsinhoBento size={210} waving mood="happy" />
-          <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#7C431E] text-center">
+        <div className="relative z-10 flex flex-col items-center gap-6 short:gap-3 rounded-[3rem] short:rounded-[2rem] bg-[#FFFBF2]/95 px-12 py-10 short:px-8 short:py-4 shadow-2xl ring-8 short:ring-4 ring-white animate-pop-in">
+          <UrsinhoBento size={compact ? 118 : 210} waving mood="happy" />
+          <h1 className="font-display text-4xl sm:text-5xl short:text-2xl font-bold tracking-tight text-[#7C431E] text-center">
             O Parque do Ursinho Bento
           </h1>
           <button
             type="button"
             onClick={handleStart}
             aria-label="Começar a brincar"
-            className="flex h-24 w-56 cursor-pointer items-center justify-center gap-3 rounded-full bg-[#16A34A] text-white shadow-xl ring-4 ring-white transition-transform hover:scale-105 active:scale-95 touch-none"
+            className="flex h-24 w-56 short:h-14 short:w-44 cursor-pointer items-center justify-center gap-3 short:gap-2 rounded-full bg-[#16A34A] text-white shadow-xl ring-4 ring-white transition-transform hover:scale-105 active:scale-95 touch-none"
           >
-            <Play className="h-12 w-12 fill-white" />
-            <span className="font-display text-3xl font-bold">Brincar!</span>
+            <Play className="h-12 w-12 short:h-7 short:w-7 fill-white" />
+            <span className="font-display text-3xl short:text-2xl font-bold">Brincar!</span>
           </button>
-          <PWAInstallButton variant="splash" />
         </div>
       </main>
     );

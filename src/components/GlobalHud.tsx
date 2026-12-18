@@ -3,7 +3,6 @@ import { Volume2, TreePine } from 'lucide-react';
 import { AREA_MAP, type AreaId, type MinigameId } from '../types/game';
 import { soundEngine } from '../audio/soundEngine';
 import { MinigameBadgeIcon } from './MinigameIcons';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface GlobalHudProps {
   activeArea: AreaId | null;
@@ -76,10 +75,9 @@ export const GlobalHud: React.FC<GlobalHudProps> = ({
   const dashOffset = circumference * (1 - holdProgress);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 py-3 sm:px-6">
-      {/* Left: Safe 1-second hold exit button (inside area) or PWA Install button (on Park Hub) */}
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 py-3 sm:px-6 short:px-3 short:py-1.5">
+      {/* Left: Safe 1-second hold exit button (inside area) */}
       <div className="pointer-events-auto relative flex items-center gap-3">
-        {!activeArea && <PWAInstallButton variant="hud" />}
         {activeArea && (
           <div className="relative flex items-center">
             <button
@@ -88,7 +86,7 @@ export const GlobalHud: React.FC<GlobalHudProps> = ({
               onPointerDown={startHold}
               onPointerUp={() => stopHold(false)}
               onPointerCancel={() => stopHold(false)}
-              className={`relative flex h-16 w-16 items-center justify-center rounded-full bg-[#FFFBF2] shadow-lg ring-4 ring-[#E2D4BC] transition-transform active:scale-95 touch-none ${
+              className={`relative flex h-16 w-16 short:h-11 short:w-11 items-center justify-center rounded-full bg-[#FFFBF2] shadow-lg ring-4 short:ring-2 ring-[#E2D4BC] transition-transform active:scale-95 touch-none ${
                 showHoldHint ? 'animate-gentle-bounce' : ''
               }`}
             >
@@ -113,7 +111,7 @@ export const GlobalHud: React.FC<GlobalHudProps> = ({
                   strokeDashoffset={dashOffset}
                 />
               </svg>
-              <TreePine className="h-7 w-7 text-[#15803D]" strokeWidth={2.5} />
+              <TreePine className="h-7 w-7 short:h-5 short:w-5 text-[#15803D]" strokeWidth={2.5} />
             </button>
           </div>
         )}
@@ -123,7 +121,7 @@ export const GlobalHud: React.FC<GlobalHudProps> = ({
       {areaDef && (
         <nav
           aria-label="Atividades da área"
-          className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-[#FFFBF2]/95 px-3 py-2 shadow-lg ring-4 ring-[#E2D4BC]"
+          className="pointer-events-auto flex items-center gap-2.5 short:gap-1.5 rounded-full bg-[#FFFBF2]/95 px-3 py-2 short:px-2 short:py-1 shadow-lg ring-4 short:ring-2 ring-[#E2D4BC]"
         >
           {areaDef.minigames.map((mg) => {
             const isActive = mg.id === activeMinigame;
@@ -137,16 +135,18 @@ export const GlobalHud: React.FC<GlobalHudProps> = ({
                   soundEngine.playTap();
                   onSelectMinigame(mg.id);
                 }}
-                className={`relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full transition-transform touch-none ${
+                className={`relative flex h-12 w-12 sm:h-14 sm:w-14 short:h-9 short:w-9 items-center justify-center rounded-full transition-transform touch-none ${
                   isActive
-                    ? 'scale-110 bg-[#FEF3C7] ring-4 ring-[#F59E0B] shadow-md'
+                    ? 'scale-110 bg-[#FEF3C7] ring-4 short:ring-2 ring-[#F59E0B] shadow-md'
                     : 'bg-white hover:scale-105 ring-2 ring-[#E5E7EB]'
                 }`}
               >
-                <MinigameBadgeIcon iconKey={mg.iconKey} color={mg.accentColor} size={30} />
+                <span className="flex items-center justify-center short:scale-75">
+                  <MinigameBadgeIcon iconKey={mg.iconKey} color={mg.accentColor} size={30} />
+                </span>
                 {isDone && (
-                  <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#F59E0B] shadow">
-                    <svg className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                  <span className="absolute -right-1 -top-1 flex h-5 w-5 short:h-4 short:w-4 items-center justify-center rounded-full bg-[#F59E0B] shadow">
+                    <svg className="h-3.5 w-3.5 short:h-2.5 short:w-2.5 text-white" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01z" />
                     </svg>
                   </span>
@@ -163,7 +163,7 @@ export const GlobalHud: React.FC<GlobalHudProps> = ({
           type="button"
           aria-label="Ouvir instrução novamente"
           onClick={onRepeatInstruction}
-          className={`relative flex h-16 w-16 items-center justify-center rounded-full bg-[#FFFBF2] shadow-lg ring-4 transition-transform active:scale-95 touch-none ${
+          className={`relative flex h-16 w-16 short:h-11 short:w-11 items-center justify-center rounded-full bg-[#FFFBF2] shadow-lg ring-4 short:ring-2 transition-transform active:scale-95 touch-none ${
             isSpeaking
               ? 'ring-[#F59E0B] scale-105'
               : 'ring-[#E2D4BC] hover:scale-105'
@@ -173,14 +173,14 @@ export const GlobalHud: React.FC<GlobalHudProps> = ({
             src="/sprites/face.png"
             alt="Ursinho Bento"
             draggable={false}
-            className="h-13 w-13 rounded-full object-cover"
+            className="h-13 w-13 short:h-9 short:w-9 rounded-full object-cover"
           />
           <span
-            className={`absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#F59E0B] text-white shadow ${
+            className={`absolute -bottom-1 -right-1 flex h-7 w-7 short:h-5 short:w-5 items-center justify-center rounded-full bg-[#F59E0B] text-white shadow ${
               isSpeaking ? 'animate-pulse' : ''
             }`}
           >
-            <Volume2 className="h-4 w-4" />
+            <Volume2 className="h-4 w-4 short:h-3 short:w-3" />
           </span>
         </button>
       </div>
