@@ -3,6 +3,7 @@ import { Volume2, TreePine } from 'lucide-react';
 import { AREA_MAP, type AreaId, type MinigameId } from '../types/game';
 import { soundEngine } from '../audio/soundEngine';
 import { MinigameBadgeIcon } from './MinigameIcons';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface GlobalHudProps {
   activeArea: AreaId | null;
@@ -76,8 +77,9 @@ export const GlobalHud: React.FC<GlobalHudProps> = ({
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 py-3 sm:px-6">
-      {/* Left: Safe 1-second hold exit button (only when inside an area/minigame) */}
+      {/* Left: Safe 1-second hold exit button (inside area) or PWA Install button (on Park Hub) */}
       <div className="pointer-events-auto relative flex items-center gap-3">
+        {!activeArea && <PWAInstallButton variant="hud" />}
         {activeArea && (
           <div className="relative flex items-center">
             <button

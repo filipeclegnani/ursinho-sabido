@@ -5,6 +5,7 @@ import { VOICE_ENTRIES } from './audio/voiceManifest';
 import { AreaSelectorView } from './components/AreaSelectorView';
 import { GlobalHud } from './components/GlobalHud';
 import { ParkHub } from './components/ParkHub';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { UrsinhoBento } from './components/UrsinhoBento';
 import { FarmGames } from './components/games/FarmGames';
 import { HouseGames } from './components/games/HouseGames';
@@ -111,6 +112,7 @@ export function App() {
             <Play className="h-12 w-12 fill-white" />
             <span className="font-display text-3xl font-bold">Brincar!</span>
           </button>
+          <PWAInstallButton variant="splash" />
         </div>
       </main>
     );
