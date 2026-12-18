@@ -6,6 +6,7 @@ import { useMinigameLoop } from '../../hooks/useMinigameLoop';
 import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
+import { shuffleArray } from '../../utils/random';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -57,7 +58,8 @@ const SpatialToyGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   const [placed, setPlaced] = useState(false);
   const [wrongBounce, setWrongBounce] = useState(false);
 
-  const task = SPATIAL_TASKS[taskIdx % SPATIAL_TASKS.length];
+  const shuffledTasks = React.useMemo(() => shuffleArray(SPATIAL_TASKS), []);
+  const task = shuffledTasks[taskIdx % shuffledTasks.length];
   const zoneRefs = useRef<Record<'a' | 'b', HTMLElement | null>>({ a: null, b: null });
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
@@ -237,9 +239,13 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
   const [pouring, setPouring] = useState(false);
   const [wrongSide, setWrongSide] = useState<'full' | 'empty' | null>(null);
   const pourZoneRef = useRef<HTMLDivElement | null>(null);
+  const completedFillRef = useRef(false);
 
-  const mode: 'fill' | 'compare_full' | 'compare_empty' =
-    modeIdx % 3 === 0 ? 'fill' : modeIdx % 3 === 1 ? 'compare_full' : 'compare_empty';
+  const modeOrder = React.useMemo(
+    () => shuffleArray(['fill', 'compare_full', 'compare_empty'] as const),
+    []
+  );
+  const mode: 'fill' | 'compare_full' | 'compare_empty' = modeOrder[modeIdx % modeOrder.length];
 
   const introVoice: VoiceId =
     mode === 'fill' ? 'g22_fill_intro' : mode === 'compare_full' ? 'g22_compare_full' : 'g22_compare_empty';
@@ -248,6 +254,7 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
     introVoice,
     hintVoice: introVoice,
     onNextRound: () => {
+      completedFillRef.current = false;
       setFillPct(0);
       setPouring(false);
       soundEngine.stopPouring();
@@ -267,23 +274,25 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
     soundEngine.startPouring();
     const id = window.setInterval(() => {
       resetInactivity();
-      setFillPct((prev) => {
-        const next = Math.min(100, prev + 2.6);
-        soundEngine.updatePourPitch(next / 100);
-        if (next >= 100) {
-          setPouring(false);
-          soundEngine.stopPouring();
-          onComplete();
-          triggerCelebration(['g22_fill_done']);
-        }
-        return next;
-      });
+      setFillPct((prev) => Math.min(100, prev + 2.6));
     }, 45);
     return () => {
       window.clearInterval(id);
       soundEngine.stopPouring();
     };
-  }, [pouring, mode, celebrating, onComplete, resetInactivity, triggerCelebration]);
+  }, [pouring, mode, celebrating, resetInactivity]);
+
+  useEffect(() => {
+    if (mode !== 'fill') return;
+    soundEngine.updatePourPitch(fillPct / 100);
+    if (fillPct >= 100 && !celebrating && !completedFillRef.current) {
+      completedFillRef.current = true;
+      setPouring(false);
+      soundEngine.stopPouring();
+      onComplete();
+      triggerCelebration(['g22_fill_done']);
+    }
+  }, [fillPct, mode, celebrating, onComplete, triggerCelebration]);
 
   const { drag, getDragProps } = usePointerDrag<'pitcher'>({
     onStart: () => {
@@ -317,7 +326,7 @@ const FillCupGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> =
     }
   };
 
-  const fullOnLeft = modeIdx % 2 === 1;
+  const fullOnLeft = React.useMemo(() => Math.random() < 0.5, [modeIdx]);
   const isDraggingPitcher = drag.draggingId === 'pitcher';
 
   return (
@@ -441,7 +450,20 @@ const OddOneOutGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
   const [selected, setSelected] = useState<number[]>([]);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
 
-  const task = MATCH_ROUNDS[idx % MATCH_ROUNDS.length];
+  const shuffledRounds = React.useMemo(() => shuffleArray(MATCH_ROUNDS), []);
+  const task = React.useMemo(() => {
+    const base = shuffledRounds[idx % shuffledRounds.length];
+    const order = shuffleArray([0, 1, 2]);
+    return {
+      mode: base.mode,
+      items: [base.items[order[0]], base.items[order[1]], base.items[order[2]]] as [
+        ObjectKind,
+        ObjectKind,
+        ObjectKind,
+      ],
+      diffIndex: order.indexOf(base.diffIndex),
+    };
+  }, [shuffledRounds, idx]);
   const introVoice: VoiceId = task.mode === 'diff' ? 'g23_diff_intro' : 'g23_same_intro';
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
@@ -545,7 +567,14 @@ const MoreOrLessGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   const [chosenSide, setChosenSide] = useState<'left' | 'right' | null>(null);
   const [wrongSide, setWrongSide] = useState<'left' | 'right' | null>(null);
 
-  const task = MORE_LESS_ROUNDS[idx % MORE_LESS_ROUNDS.length];
+  const shuffledMoreLess = React.useMemo(() => shuffleArray(MORE_LESS_ROUNDS), []);
+  const task = React.useMemo(() => {
+    const base = shuffledMoreLess[idx % shuffledMoreLess.length];
+    const flip = Math.random() < 0.5;
+    return flip
+      ? { ...base, leftCount: base.rightCount, rightCount: base.leftCount }
+      : base;
+  }, [shuffledMoreLess, idx]);
   const introVoice: VoiceId = task.ask === 'more' ? 'g24_ask_more' : 'g24_ask_less';
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({

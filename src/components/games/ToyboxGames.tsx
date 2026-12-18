@@ -6,6 +6,7 @@ import { useMinigameLoop } from '../../hooks/useMinigameLoop';
 import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
+import { derangeArray, shuffleArray } from '../../utils/random';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -72,12 +73,23 @@ const SortingBasketsGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
   repeatTrigger,
   onComplete,
 }) => {
-  const [roundIdx, setRoundIdx] = useState(0);
+  const [roundIdx, setRoundIdx] = useState(() => Math.floor(Math.random() * SORT_ROUNDS.length));
   const [sortedIds, setSortedIds] = useState<string[]>([]);
   const [wrongId, setWrongId] = useState<string | null>(null);
   const basketRefs = useRef<Record<'left' | 'right', HTMLElement | null>>({ left: null, right: null });
 
-  const roundData = SORT_ROUNDS[roundIdx % SORT_ROUNDS.length];
+  const swapSides = React.useMemo(() => Math.random() < 0.5, [roundIdx]);
+  const roundData = React.useMemo(() => {
+    const base = SORT_ROUNDS[roundIdx % SORT_ROUNDS.length];
+    const mappedItems = base.items.map((item) => ({
+      ...item,
+      bucket: (swapSides ? (item.bucket === 'left' ? 'right' : 'left') : item.bucket) as 'left' | 'right',
+    }));
+    return {
+      ...base,
+      items: shuffleArray(mappedItems),
+    };
+  }, [roundIdx, swapSides]);
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
     introVoice: roundData.introVoice,
@@ -118,7 +130,8 @@ const SortingBasketsGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
         setWrongId(itemId);
         setTimeout(() => setWrongId(null), 450);
         if (roundData.mode === 'category') {
-          void soundEngine.speak(item.bucket === 'left' ? 'g31_wrong_fruit' : 'g31_wrong_toy');
+          const isFruit = swapSides ? item.bucket === 'right' : item.bucket === 'left';
+          void soundEngine.speak(isFruit ? 'g31_wrong_fruit' : 'g31_wrong_toy');
         } else {
           void soundEngine.speak('g31_wrong_color');
         }
@@ -136,12 +149,13 @@ const SortingBasketsGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
       <div className="flex w-full items-center justify-center gap-12 sm:gap-20">
         {(['left', 'right'] as const).map((side) => {
           const isLeft = side === 'left';
+          const isFruitOrBlue = swapSides ? !isLeft : isLeft;
           const bgClass =
             roundData.mode === 'color'
-              ? isLeft
+              ? isFruitOrBlue
                 ? 'bg-sky-100 ring-sky-500'
                 : 'bg-rose-100 ring-rose-500'
-              : isLeft
+              : isFruitOrBlue
               ? 'bg-amber-100 ring-amber-600'
               : 'bg-violet-100 ring-violet-500';
           const shouldPulse = showHint && nextItem?.bucket === side;
@@ -168,11 +182,11 @@ const SortingBasketsGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
               {/* Emblem badge on basket front */}
               <div className="flex h-20 w-full items-center justify-center rounded-2xl bg-white/85 shadow-inner ring-2 ring-black/5">
                 {roundData.mode === 'category' ? (
-                  <IllustratedObject kind={isLeft ? 'apple' : 'ball'} size={58} />
+                  <IllustratedObject kind={isFruitOrBlue ? 'apple' : 'ball'} size={58} />
                 ) : (
                   <div
                     className="h-12 w-12 rounded-full shadow"
-                    style={{ backgroundColor: isLeft ? '#3B82F6' : '#EF4444' }}
+                    style={{ backgroundColor: isFruitOrBlue ? '#3B82F6' : '#EF4444' }}
                   />
                 )}
               </div>
@@ -293,11 +307,8 @@ const RingTowerGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
     },
   });
 
-  // Scatter rings on the right in non-sequential order
-  const trayOrder = React.useMemo(() => {
-    const copy = [...activeRings];
-    return [copy[2], copy[0], copy[3], copy[1], ...(copy[4] ? [copy[4]] : [])].filter(Boolean);
-  }, [count]);
+  // Scatter rings on the right in a fresh random order each round
+  const trayOrder = React.useMemo(() => derangeArray(activeRings), [count, round]);
 
   return (
     <div className="flex w-full max-w-4xl items-center justify-around gap-8 rounded-[2.4rem] bg-[#FFFBF2]/92 p-8 shadow-2xl ring-4 ring-[#E2D4BC]">

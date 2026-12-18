@@ -7,6 +7,7 @@ import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { UrsinhoBento } from '../UrsinhoBento';
 import { IllustratedObject } from '../IllustratedObjects';
+import { shuffleArray } from '../../utils/random';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -48,7 +49,7 @@ const BathAndTeethGame: React.FC<{ repeatTrigger: number; onComplete: () => void
   repeatTrigger,
   onComplete,
 }) => {
-  const [mode, setMode] = useState<'bath' | 'teeth'>('bath');
+  const [mode, setMode] = useState<'bath' | 'teeth'>(() => (Math.random() < 0.5 ? 'bath' : 'teeth'));
   const [cleanedSpots, setCleanedSpots] = useState<number[]>([]);
   const [rinsing, setRinsing] = useState(false);
   const [sparkleClean, setSparkleClean] = useState(false);
@@ -259,8 +260,10 @@ const DayNightRoutineGame: React.FC<{ repeatTrigger: number; onComplete: () => v
   repeatTrigger,
   onComplete,
 }) => {
-  const [targetMode, setTargetMode] = useState<'night' | 'day'>('night');
-  const [isNightSky, setIsNightSky] = useState(true);
+  const [targetMode, setTargetMode] = useState<'night' | 'day'>(() =>
+    Math.random() < 0.5 ? 'night' : 'day'
+  );
+  const [isNightSky, setIsNightSky] = useState(() => targetMode === 'night');
   const [actionDone, setActionDone] = useState(false);
 
   const introVoice: VoiceId = targetMode === 'night' ? 'g52_night_intro' : 'g52_day_intro';
@@ -427,7 +430,7 @@ const DressBearGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
   const [worn, setWorn] = useState<ClothId[]>([]);
   const bearRef = useRef<HTMLDivElement | null>(null);
 
-  const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
+  const { round, showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
     introVoice: 'g53_intro',
     hintVoice: 'g53_intro',
     onNextRound: () => setWorn([]),
@@ -460,7 +463,8 @@ const DressBearGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
     },
   });
 
-  const nextMissing = CLOTH_ITEMS.find((c) => !worn.includes(c.id))?.id;
+  const shuffledClothes = React.useMemo(() => shuffleArray(CLOTH_ITEMS), [round]);
+  const nextMissing = shuffledClothes.find((c) => !worn.includes(c.id))?.id;
 
   return (
     <div className="flex w-full max-w-4xl items-center justify-around gap-8 rounded-[2.5rem] bg-[#FFFBF2]/92 p-8 shadow-2xl ring-4 ring-[#E2D4BC]">
@@ -485,7 +489,7 @@ const DressBearGame: React.FC<{ repeatTrigger: number; onComplete: () => void }>
       </div>
 
       <div className="grid grid-cols-2 gap-5">
-        {CLOTH_ITEMS.map((c) => {
+        {shuffledClothes.map((c) => {
           const isWorn = worn.includes(c.id);
           const isDragging = drag.draggingId === c.id;
           return (
@@ -573,7 +577,12 @@ const EmotionsMirrorGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
   const [wrongEm, setWrongEm] = useState<EmotionId | null>(null);
   const [picked, setPicked] = useState<EmotionId | null>(null);
 
-  const scene = EMOTION_SCENES[idx % EMOTION_SCENES.length];
+  const shuffledScenes = React.useMemo(() => shuffleArray(EMOTION_SCENES), []);
+  const scene = shuffledScenes[idx % shuffledScenes.length];
+  const emotionOrder = React.useMemo(
+    () => shuffleArray(['happy', 'sad', 'angry'] as EmotionId[]),
+    [idx]
+  );
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
     introVoice: scene.introVoice,
@@ -647,7 +656,7 @@ const EmotionsMirrorGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
 
       {/* 3 Big Emotion Faces */}
       <div className="flex items-center justify-center gap-8">
-        {(['happy', 'sad', 'angry'] as EmotionId[]).map((em) => (
+        {emotionOrder.map((em) => (
           <button
             key={em}
             type="button"

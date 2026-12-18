@@ -6,6 +6,7 @@ import { useMinigameLoop } from '../../hooks/useMinigameLoop';
 import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
+import { shuffleArray } from '../../utils/random';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -56,7 +57,8 @@ const SnackCountGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   const [eating, setEating] = useState(false);
   const plateRef = useRef<HTMLDivElement | null>(null);
 
-  const task = SNACK_ROUNDS[idx % SNACK_ROUNDS.length];
+  const shuffledTasks = React.useMemo(() => shuffleArray(SNACK_ROUNDS), []);
+  const task = shuffledTasks[idx % shuffledTasks.length];
   const plateCount = takenSlots.length;
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
@@ -180,7 +182,6 @@ const SnackCountGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
 };
 
 // 4.2 Estourar Bolhas de Sabão (1 a 5)
-const BUBBLE_COUNTS = [3, 4, 5, 2, 3];
 const DONE_VOICES: VoiceId[] = ['g42_done_1', 'g42_done_2', 'g42_done_3', 'g42_done_4', 'g42_done_5'];
 
 const SoapBubblesGame: React.FC<{ repeatTrigger: number; onComplete: () => void }> = ({
@@ -189,8 +190,7 @@ const SoapBubblesGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
 }) => {
   const [roundIdx, setRoundIdx] = useState(0);
   const [poppedIndices, setPoppedIndices] = useState<number[]>([]);
-
-  const total = BUBBLE_COUNTS[roundIdx % BUBBLE_COUNTS.length];
+  const [total, setTotal] = useState(() => Math.floor(Math.random() * 4) + 2);
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
     introVoice: 'g42_intro',
@@ -198,6 +198,10 @@ const SoapBubblesGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
     autoAdvanceMs: 2600,
     onNextRound: () => {
       setPoppedIndices([]);
+      setTotal((prev) => {
+        const candidates = [2, 3, 4, 5].filter((n) => n !== prev);
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      });
       setRoundIdx((i) => i + 1);
     },
   });
@@ -207,14 +211,16 @@ const SoapBubblesGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
   }, [repeatTrigger, handleRepeat]);
 
   const bubbles = React.useMemo(() => {
+    const laneLefts = shuffleArray([18, 34, 50, 66, 80]);
+    const laneTops = shuffleArray([26, 38, 52, 66, 44]);
     return Array.from({ length: total }, (_, i) => ({
       id: i,
-      left: 14 + ((i * 72) / Math.max(1, total - 1 || 1)) + (i % 2 === 0 ? 0 : 3),
-      top: 26 + (i % 3) * 18,
-      size: 112 + (i % 2) * 18,
-      delay: `${i * 0.45}s`,
+      left: laneLefts[i] + (Math.random() * 6 - 3),
+      top: laneTops[i] + (Math.random() * 8 - 4),
+      size: 108 + Math.floor(Math.random() * 26),
+      delay: `${(Math.random() * 1.4).toFixed(2)}s`,
     }));
-  }, [total]);
+  }, [total, roundIdx]);
 
   const handlePop = (idxBubble: number) => {
     if (celebrating || poppedIndices.includes(idxBubble)) return;

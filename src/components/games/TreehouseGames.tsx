@@ -6,6 +6,7 @@ import { useMinigameLoop } from '../../hooks/useMinigameLoop';
 import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
+import { derangeArray, shuffleArray } from '../../utils/random';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -127,9 +128,12 @@ const ShapeSorterGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
     },
   });
 
-  const nextUnplaced = SHAPE_DEFS.find((s) => !placed.includes(s.id))?.id;
-  // Shuffle tray order slightly on even rounds
-  const trayShapes = round % 2 === 0 ? [SHAPE_DEFS[2], SHAPE_DEFS[0], SHAPE_DEFS[3], SHAPE_DEFS[1]] : SHAPE_DEFS;
+  const boardShapes = React.useMemo(
+    () => (round === 1 ? SHAPE_DEFS : shuffleArray(SHAPE_DEFS)),
+    [round]
+  );
+  const nextUnplaced = boardShapes.find((s) => !placed.includes(s.id))?.id;
+  const trayShapes = React.useMemo(() => derangeArray(boardShapes), [boardShapes]);
 
   return (
     <div className="flex w-full max-w-4xl flex-col items-center gap-7">
@@ -137,7 +141,7 @@ const ShapeSorterGame: React.FC<{ repeatTrigger: number; onComplete: () => void 
 
       {/* Wooden Board with Cutouts */}
       <div className="grid grid-cols-4 gap-5 rounded-[2.2rem] bg-[#D9A76C] p-6 sm:p-8 shadow-2xl ring-4 ring-[#92400E]/40">
-        {SHAPE_DEFS.map((s) => {
+        {boardShapes.map((s) => {
           const isPlaced = placed.includes(s.id);
           const shouldPulse = showHint && s.id === nextUnplaced;
           return (
@@ -229,7 +233,8 @@ const MagicPaintGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   const [painted, setPainted] = useState(false);
   const [wrongCan, setWrongCan] = useState<PaintColor | null>(null);
 
-  const task = PAINT_TASKS[taskIdx % PAINT_TASKS.length];
+  const shuffledTasks = React.useMemo(() => shuffleArray(PAINT_TASKS), []);
+  const task = shuffledTasks[taskIdx % shuffledTasks.length];
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
     introVoice: task.introVoice,
@@ -244,12 +249,11 @@ const MagicPaintGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
     if (repeatTrigger > 0) handleRepeat();
   }, [repeatTrigger, handleRepeat]);
 
-  // Show 4 cans including the target color
+  // Show 4 randomly chosen and randomly ordered cans including the target color
   const visibleCans = React.useMemo(() => {
     const targetCan = PAINT_CANS.find((c) => c.color === task.targetColor)!;
-    const others = PAINT_CANS.filter((c) => c.color !== task.targetColor).slice(0, 3);
-    const list = [targetCan, ...others];
-    return list.sort((a, b) => ((a.color.charCodeAt(0) + taskIdx) % 5) - ((b.color.charCodeAt(0) + taskIdx) % 5));
+    const others = shuffleArray(PAINT_CANS.filter((c) => c.color !== task.targetColor)).slice(0, 3);
+    return shuffleArray([targetCan, ...others]);
   }, [task.targetColor, taskIdx]);
 
   const handleCanTap = (can: (typeof PAINT_CANS)[number]) => {
@@ -341,8 +345,9 @@ const BigOrSmallGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   const [picked, setPicked] = useState<'big' | 'small' | null>(null);
   const [wrongSide, setWrongSide] = useState<'big' | 'small' | null>(null);
 
-  const task = BIG_SMALL_TASKS[idx % BIG_SMALL_TASKS.length];
-  const bigOnLeft = idx % 2 === 0;
+  const shuffledTasks = React.useMemo(() => shuffleArray(BIG_SMALL_TASKS), []);
+  const task = shuffledTasks[idx % shuffledTasks.length];
+  const bigOnLeft = React.useMemo(() => Math.random() < 0.5, [idx]);
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
     introVoice: task.introVoice,

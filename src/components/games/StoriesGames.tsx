@@ -7,6 +7,7 @@ import { findHitTarget, usePointerDrag } from '../../hooks/usePointerDrag';
 import { CelebrationOverlay } from '../CelebrationOverlay';
 import { IllustratedObject, type ObjectKind } from '../IllustratedObjects';
 import { Volume2 } from 'lucide-react';
+import { derangeArray, shuffleArray } from '../../utils/random';
 
 interface GameProps {
   minigameId: MinigameId;
@@ -135,7 +136,16 @@ const GuessSoundGame: React.FC<{ repeatTrigger: number; onComplete: () => void }
   const [picked, setPicked] = useState<SoundItemKind | null>(null);
   const [wrongId, setWrongId] = useState<SoundItemKind | null>(null);
 
-  const roundData = GUESS_ROUNDS[idx % GUESS_ROUNDS.length];
+  const shuffledRounds = React.useMemo(() => shuffleArray(GUESS_ROUNDS), []);
+  const roundData = React.useMemo(() => {
+    const base = shuffledRounds[idx % shuffledRounds.length];
+    const targetKind = base.options[base.targetIdx];
+    const shuffledOptions = shuffleArray(base.options) as [SoundItemKind, SoundItemKind, SoundItemKind];
+    return {
+      options: shuffledOptions,
+      targetIdx: shuffledOptions.indexOf(targetKind),
+    };
+  }, [shuffledRounds, idx]);
   const targetKind = roundData.options[roundData.targetIdx];
   const targetItem = SOUND_ITEMS.find((x) => x.kind === targetKind)!;
 
@@ -338,7 +348,8 @@ const ThreeStepStoryGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
     s2: null,
   });
 
-  const story = STORIES[storyIdx % STORIES.length];
+  const shuffledStories = React.useMemo(() => shuffleArray(STORIES), []);
+  const story = shuffledStories[storyIdx % shuffledStories.length];
 
   const { showHint, celebrating, resetInactivity, handleRepeat, triggerCelebration } = useMinigameLoop({
     introVoice: 'g63_intro',
@@ -390,7 +401,10 @@ const ThreeStepStoryGame: React.FC<{ repeatTrigger: number; onComplete: () => vo
     },
   });
 
-  const trayOrder: Array<0 | 1 | 2> = [2, 0, 1];
+  const trayOrder = React.useMemo(
+    () => derangeArray([0, 1, 2] as Array<0 | 1 | 2>),
+    [storyIdx]
+  );
   const nextMissingSlot = placedSlots.findIndex((v) => v === null);
 
   return (
